@@ -1,0 +1,80 @@
+# ============================================================================
+# DOCKER-COMPOSE - E-Commerce Shop MVP
+# ============================================================================
+#
+# Arquivo de configuração para orquestração de containers.
+# Define serviços, volumes, redes e variáveis de ambiente.
+#
+# Uso:
+#   docker-compose up          # Inicia os containers
+#   docker-compose down        # Para os containers
+#   docker-compose logs -f     # Visualiza logs em tempo real
+#
+
+version: '3.8'
+
+services:
+  # ========================================================================
+  # Serviço: Web Application
+  # ========================================================================
+  # Aplicação React + Node.js compilada
+  
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    container_name: ecommerce-shop-app
+    
+    ports:
+      - "3000:3000"
+    
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    
+    # Reinicia automaticamente em caso de falha
+    restart: unless-stopped
+    
+    # Limites de recursos
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    
+    # Logs
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ============================================================================
+# Redes
+# ============================================================================
+# Define a rede bridge padrão para comunicação entre containers
+
+networks:
+  default:
+    name: ecommerce-network
+    driver: bridge
+
+# ============================================================================
+# Volumes
+# ============================================================================
+# Não há volumes persistentes neste MVP, pois os dados são mockados em memória.
+# Em produção, seria necessário adicionar um banco de dados.
+
+volumes: {}

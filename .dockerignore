@@ -1,0 +1,63 @@
+# ============================================================================
+# .DOCKERIGNORE - E-Commerce Shop MVP
+# ============================================================================
+#
+# Arquivo que especifica quais arquivos/diretórios devem ser ignorados
+# durante o build do Docker. Reduz o tamanho do contexto de build.
+#
+
+# Controle de versão
+.git
+.gitignore
+.gitattributes
+
+# Dependências
+node_modules
+pnpm-store
+npm-cache
+yarn-cache
+
+# Build e compilação
+dist
+build
+.next
+out
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# IDE e Editor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Testes
+coverage
+.nyc_output
+
+# Documentação
+README.md
+CHANGELOG.md
+docs
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+
+# Desenvolvimento
+.manus-logs
+.project-config.json
+ideas.md

@@ -1,0 +1,942 @@
+%=============================================================================
+% RELATÓRIO TÉCNICO - E-COMMERCE SHOP MVP
+% Estilo TCC (Trabalho de Conclusão de Curso)
+%=============================================================================
+% Compilar com: pdflatex RELATORIO_TECNICO.tex
+%=============================================================================
+
+\documentclass[12pt,a4paper,oneside]{article}
+
+%=============================================================================
+% PACOTES
+%=============================================================================
+
+\usepackage[utf-8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage[left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{indentfirst}
+
+%=============================================================================
+% CONFIGURAÇÕES
+%=============================================================================
+
+% Espaçamento entre linhas
+\onehalfspacing
+
+% Configuração de código
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  backgroundcolor=\color{gray!10},
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red},
+  language=JavaScript,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=1,
+  tabsize=2
+}
+
+% Configuração de hyperlinks
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+% Cabeçalho e rodapé
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%=============================================================================
+% DOCUMENTO
+%=============================================================================
+
+\begin{document}
+
+%=============================================================================
+% CAPA
+%=============================================================================
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  
+  {\Large \textbf{RELATÓRIO TÉCNICO}}
+  
+  \vspace{0.5cm}
+  
+  {\Large \textbf{E-COMMERCE SHOP MVP}}
+  
+  \vspace{0.5cm}
+  
+  {\large Arquitetura em 3 Camadas com React, TailwindCSS e Docker}
+  
+  \vspace{2cm}
+  
+  {\large \textbf{Autores}}
+  
+  \vspace{0.3cm}
+  
+  Manus AI
+  
+  \vspace{2cm}
+  
+  {\large \textbf{Data}}
+  
+  \vspace{0.3cm}
+  
+  \today
+  
+  \vspace{2cm}
+  
+  {\large \textbf{Resumo Executivo}}
+  
+  \vspace{0.5cm}
+  
+  Este relatório apresenta a documentação técnica completa do projeto E-Commerce Shop MVP, um aplicativo web de compras desenvolvido com React, TailwindCSS e arquitetura em 3 camadas. O projeto implementa um Minimum Viable Product (MVP) funcional com catálogo de produtos, carrinho de compras, checkout e integração com Docker para containerização. O documento detalha a arquitetura, tecnologias utilizadas, padrões de desenvolvimento, e instruções de deployment.
+  
+  \vspace{3cm}
+  
+  {\large \textbf{Palavras-chave}}
+  
+  \vspace{0.3cm}
+  
+  E-commerce, React, TailwindCSS, Docker, Arquitetura em Camadas, MVP, TypeScript, Node.js
+  
+\end{titlepage}
+
+%=============================================================================
+% SUMÁRIO
+%=============================================================================
+
+\newpage
+\tableofcontents
+\newpage
+
+%=============================================================================
+% 1. INTRODUÇÃO
+%=============================================================================
+
+\section{Introdução}
+
+O presente relatório documenta o desenvolvimento do projeto E-Commerce Shop MVP, uma aplicação web de compras online desenvolvida com tecnologias modernas e boas práticas de engenharia de software. O projeto foi concebido como um Minimum Viable Product (MVP) que demonstra a viabilidade de uma plataforma de e-commerce profissional.
+
+\subsection{Objetivos}
+
+Os objetivos principais deste projeto são:
+
+\begin{enumerate}
+  \item Desenvolver uma aplicação web funcional de e-commerce com interface intuitiva e responsiva
+  \item Implementar uma arquitetura em 3 camadas (Data, Service, Presentation) que promova separação de responsabilidades
+  \item Utilizar React 19 e TailwindCSS 4 para criar uma interface moderna e acessível
+  \item Containerizar a aplicação com Docker para facilitar deployment e escalabilidade
+  \item Demonstrar boas práticas de desenvolvimento, versionamento de código e documentação
+  \item Criar um MVP funcional que possa servir como base para expansão futura
+\end{enumerate}
+
+\subsection{Escopo}
+
+O projeto inclui as seguintes funcionalidades:
+
+\begin{itemize}
+  \item Catálogo de produtos com 12 produtos em 6 categorias
+  \item Busca e filtros de produtos (por preço, avaliação, categoria)
+  \item Carrinho de compras persistente em memória
+  \item Página de checkout com formulário de pedido
+  \item Sistema de navegação entre páginas (Home, Categorias, Checkout)
+  \item Interface responsiva para desktop e mobile
+  \item Dados mockados (sem banco de dados real)
+\end{itemize}
+
+%=============================================================================
+% 2. ARQUITETURA E DESIGN
+%=============================================================================
+
+\section{Arquitetura e Design}
+
+\subsection{Arquitetura em 3 Camadas}
+
+A aplicação segue o padrão arquitetural de 3 camadas, que separa a lógica de negócio em três níveis distintos:
+
+\subsubsection{Camada de Dados (Data Layer)}
+
+Responsável por fornecer os dados da aplicação. Neste MVP, utiliza dados mockados em memória:
+
+\begin{lstlisting}
+// client/src/data/mockData.ts
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  rating: number;
+  inStock: boolean;
+}
+
+export const mockProducts: Product[] = [
+  // 12 produtos em 6 categorias
+];
+\end{lstlisting}
+
+\subsubsection{Camada de Serviços (Service Layer)}
+
+Contém a lógica de negócio e operações sobre os dados:
+
+\begin{lstlisting}
+// client/src/services/ecommerceService.ts
+export const ProductService = {
+  getAllProducts(): Product[] { ... },
+  getProductsByCategory(slug: string): Product[] { ... },
+  searchProducts(query: string): Product[] { ... },
+  filterByPrice(min, max): Product[] { ... },
+};
+
+export const CartService = {
+  addToCart(product: Product): void { ... },
+  removeFromCart(id: string): void { ... },
+  getCartTotal(): number { ... },
+};
+\end{lstlisting}
+
+\subsubsection{Camada de Apresentação (Presentation Layer)}
+
+Componentes React que renderizam a interface do usuário:
+
+\begin{lstlisting}
+// client/src/pages/Home.tsx
+// client/src/components/Header.tsx
+// client/src/components/ProductCard.tsx
+// client/src/components/Cart.tsx
+\end{lstlisting}
+
+\subsection{Diagrama da Arquitetura}
+
+\begin{verbatim}
+┌─────────────────────────────────────────────────────┐
+│         CAMADA DE APRESENTAÇÃO (UI)                 │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────┐ │
+│  │ Home Page    │  │ Category     │  │ Checkout  │ │
+│  │              │  │ Page         │  │ Page      │ │
+│  └──────────────┘  └──────────────┘  └───────────┘ │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────┐ │
+│  │ Header       │  │ ProductCard  │  │ Cart      │ │
+│  │              │  │              │  │           │ │
+│  └──────────────┘  └──────────────┘  └───────────┘ │
+└─────────────────────────────────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│         CAMADA DE SERVIÇOS (Business Logic)         │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────┐ │
+│  │ ProductSvc   │  │ CartService  │  │ OrderSvc  │ │
+│  │              │  │              │  │           │ │
+│  └──────────────┘  └──────────────┘  └───────────┘ │
+└─────────────────────────────────────────────────────┘
+                          ↓
+┌─────────────────────────────────────────────────────┐
+│         CAMADA DE DADOS (Data)                      │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────┐ │
+│  │ mockProducts │  │ mockCategories│ │ mockOrders│ │
+│  │              │  │              │  │           │ │
+│  └──────────────┘  └──────────────┘  └───────────┘ │
+└─────────────────────────────────────────────────────┘
+\end{verbatim}
+
+\subsection{Padrões de Design Utilizados}
+
+\subsubsection{Model-View-Controller (MVC)}
+
+A arquitetura segue princípios MVC onde:
+
+\begin{itemize}
+  \item \textbf{Model}: Dados mockados e estruturas de tipos (mockData.ts)
+  \item \textbf{View}: Componentes React que renderizam a interface
+  \item \textbf{Controller}: Serviços que orquestram a lógica de negócio
+\end{itemize}
+
+\subsubsection{Separation of Concerns}
+
+Cada camada tem responsabilidades bem definidas:
+
+\begin{itemize}
+  \item Data Layer: Fornece dados
+  \item Service Layer: Processa dados e aplica regras de negócio
+  \item Presentation Layer: Renderiza interface e captura interações
+\end{itemize}
+
+\subsubsection{Custom Hooks}
+
+Utiliza React Hooks para gerenciar estado do carrinho:
+
+\begin{lstlisting}
+// client/src/hooks/useCart.ts
+export function useCart() {
+  const [items, setItems] = useState<CartItem[]>([]);
+  
+  const addToCart = (product: Product) => {
+    CartService.addToCart(product);
+    updateCart();
+  };
+  
+  return { items, addToCart, removeFromCart, ... };
+}
+\end{lstlisting}
+
+%=============================================================================
+% 3. TECNOLOGIAS E FERRAMENTAS
+%=============================================================================
+
+\section{Tecnologias e Ferramentas}
+
+\subsection{Frontend}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Tecnologia} & \textbf{Versão} & \textbf{Descrição} \\
+\hline
+React & 19.2.1 & Biblioteca para construção de interfaces \\
+\hline
+TypeScript & 5.6.3 & Superset tipado de JavaScript \\
+\hline
+TailwindCSS & 4.1.14 & Framework CSS utilitário \\
+\hline
+Vite & 7.1.7 & Build tool e dev server \\
+\hline
+Wouter & 3.3.5 & Roteador leve para React \\
+\hline
+shadcn/ui & - & Componentes UI reutilizáveis \\
+\hline
+Lucide React & 0.453.0 & Biblioteca de ícones \\
+\hline
+Sonner & 2.0.7 & Notificações (toasts) \\
+\hline
+Zod & 4.1.12 & Validação de schemas \\
+\hline
+\end{tabular}
+\caption{Dependências Frontend}
+\end{table}
+
+\subsection{Backend e Runtime}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Tecnologia} & \textbf{Versão} & \textbf{Descrição} \\
+\hline
+Node.js & 22.13.0 & Runtime JavaScript \\
+\hline
+Express & 4.21.2 & Framework web minimalista \\
+\hline
+pnpm & 10.15.1 & Gerenciador de pacotes \\
+\hline
+\end{tabular}
+\caption{Dependências Backend}
+\end{table}
+
+\subsection{DevOps e Containerização}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{5cm}|}
+\hline
+\textbf{Ferramenta} & \textbf{Versão} & \textbf{Descrição} \\
+\hline
+Docker & 20.10+ & Containerização da aplicação \\
+\hline
+Docker Compose & 2.0+ & Orquestração de containers \\
+\hline
+Alpine Linux & 3.x & Imagem base leve \\
+\hline
+\end{tabular}
+\caption{Ferramentas DevOps}
+\end{table}
+
+%=============================================================================
+% 4. ESTRUTURA DO PROJETO
+%=============================================================================
+
+\section{Estrutura do Projeto}
+
+\subsection{Organização de Diretórios}
+
+\begin{verbatim}
+ecommerce-shop/
+├── client/                          # Código frontend
+│   ├── src/
+│   │   ├── components/              # Componentes React reutilizáveis
+│   │   │   ├── Header.tsx
+│   │   │   ├── ProductCard.tsx
+│   │   │   ├── Cart.tsx
+│   │   │   └── ui/                  # Componentes shadcn/ui
+│   │   ├── pages/                   # Páginas da aplicação
+│   │   │   ├── Home.tsx
+│   │   │   ├── Category.tsx
+│   │   │   ├── Checkout.tsx
+│   │   │   └── NotFound.tsx
+│   │   ├── data/                    # Camada de dados
+│   │   │   └── mockData.ts          # Dados mockados
+│   │   ├── services/                # Camada de serviços
+│   │   │   └── ecommerceService.ts  # Lógica de negócio
+│   │   ├── hooks/                   # Custom hooks
+│   │   │   └── useCart.ts
+│   │   ├── contexts/                # Contextos React
+│   │   │   └── ThemeContext.tsx
+│   │   ├── lib/                     # Utilitários
+│   │   ├── App.tsx                  # Componente raiz
+│   │   ├── main.tsx                 # Ponto de entrada
+│   │   └── index.css                # Estilos globais
+│   ├── public/                      # Arquivos estáticos
+│   └── index.html                   # HTML principal
+├── server/                          # Código backend (Express)
+│   └── index.ts
+├── shared/                          # Código compartilhado
+│   └── const.ts
+├── Dockerfile                       # Configuração Docker
+├── docker-compose.yml               # Orquestração Docker
+├── .dockerignore                    # Arquivos ignorados no build
+├── package.json                     # Dependências do projeto
+├── pnpm-lock.yaml                   # Lock file do pnpm
+├── tsconfig.json                    # Configuração TypeScript
+├── vite.config.ts                   # Configuração Vite
+├── DOCKER.md                        # Documentação Docker
+├── README.md                        # Documentação principal
+└── RELATORIO_TECNICO.tex            # Este arquivo
+\end{verbatim}
+
+%=============================================================================
+% 5. FUNCIONALIDADES PRINCIPAIS
+%=============================================================================
+
+\section{Funcionalidades Principais}
+
+\subsection{Página Inicial (Home)}
+
+A página inicial apresenta:
+
+\begin{itemize}
+  \item Hero section com chamada à ação
+  \item Listagem de todos os produtos em grid responsivo
+  \item Controles de ordenação (preço, avaliação, mais recentes)
+  \item Busca de produtos em tempo real
+  \item Footer com informações da loja
+\end{itemize}
+
+\subsection{Página de Categoria}
+
+Permite navegação por categorias com:
+
+\begin{itemize}
+  \item Filtro de preço (slider)
+  \item Filtro de avaliação mínima
+  \item Ordenação de produtos
+  \item Breadcrumb de navegação
+  \item Grid de produtos filtrados
+\end{itemize}
+
+\subsection{Carrinho de Compras}
+
+Painel lateral com:
+
+\begin{itemize}
+  \item Lista de itens adicionados
+  \item Controles de quantidade (aumentar/diminuir)
+  \item Botão para remover itens
+  \item Cálculo automático do total
+  \item Botão para ir ao checkout
+\end{itemize}
+
+\subsection{Página de Checkout}
+
+Formulário de compra com:
+
+\begin{itemize}
+  \item Campos de informações pessoais (nome, email, telefone)
+  \item Campos de endereço de entrega
+  \item Campos de informações de pagamento (cartão)
+  \item Resumo do pedido com total
+  \item Confirmação de pedido com número de referência
+\end{itemize}
+
+%=============================================================================
+% 6. IMPLEMENTAÇÃO TÉCNICA
+%=============================================================================
+
+\section{Implementação Técnica}
+
+\subsection{Fluxo de Dados}
+
+O fluxo de dados segue este padrão:
+
+\begin{enumerate}
+  \item Usuário interage com componente React (clica, digita, etc.)
+  \item Componente chama função do serviço (ProductService, CartService, etc.)
+  \item Serviço processa a lógica de negócio
+  \item Serviço retorna dados para o componente
+  \item Componente atualiza estado React
+  \item React re-renderiza a interface
+\end{enumerate}
+
+\subsection{Gerenciamento de Estado}
+
+O projeto utiliza:
+
+\begin{itemize}
+  \item \textbf{React Hooks}: useState para estado local de componentes
+  \item \textbf{Custom Hooks}: useCart para gerenciar carrinho
+  \item \textbf{Context API}: ThemeContext para tema da aplicação
+  \item \textbf{Serviços}: CartService mantém estado do carrinho em memória
+\end{itemize}
+
+\subsection{Estilização com TailwindCSS}
+
+O projeto utiliza TailwindCSS 4 com:
+
+\begin{itemize}
+  \item Utilitários de layout (flex, grid, container)
+  \item Sistema de cores customizado (primário, secundário, etc.)
+  \item Responsividade mobile-first
+  \item Animações e transições
+  \item Componentes shadcn/ui pré-estilizados
+\end{itemize}
+
+\subsection{Roteamento}
+
+Utiliza Wouter para roteamento cliente:
+
+\begin{lstlisting}
+// client/src/App.tsx
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/category/:slug" component={Category} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/404" component={NotFound} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+\end{lstlisting}
+
+%=============================================================================
+% 7. DOCKER E CONTAINERIZAÇÃO
+%=============================================================================
+
+\section{Docker e Containerização}
+
+\subsection{Dockerfile}
+
+O Dockerfile implementa um build multi-stage para otimizar tamanho:
+
+\begin{lstlisting}
+# Estágio 1: Build
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN npm install -g pnpm && pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+# Estágio 2: Runtime
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+EXPOSE 3000
+CMD ["node", "dist/index.js"]
+\end{lstlisting}
+
+\subsection{Docker Compose}
+
+Define um serviço com configurações de produção:
+
+\begin{lstlisting}
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+\end{lstlisting}
+
+\subsection{Build e Deployment}
+
+Para construir e executar:
+
+\begin{lstlisting}
+# Build da imagem
+docker build -t ecommerce-shop:latest .
+
+# Execução com Docker Compose
+docker-compose up -d
+
+# Verificar status
+docker-compose ps
+
+# Ver logs
+docker-compose logs -f app
+\end{lstlisting}
+
+%=============================================================================
+% 8. PADRÕES DE COMMIT E VERSIONAMENTO
+%=============================================================================
+
+\section{Padrões de Commit e Versionamento}
+
+\subsection{Convenção de Commits}
+
+O projeto segue a convenção Conventional Commits:
+
+\begin{verbatim}
+<tipo>(<escopo>): <assunto>
+
+<corpo>
+
+<rodapé>
+\end{verbatim}
+
+\subsubsection{Tipos de Commit}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{7cm}|}
+\hline
+\textbf{Tipo} & \textbf{Descrição} \\
+\hline
+feat & Nova funcionalidade \\
+\hline
+fix & Correção de bug \\
+\hline
+docs & Alterações em documentação \\
+\hline
+style & Alterações de formatação (sem lógica) \\
+\hline
+refactor & Refatoração de código \\
+\hline
+perf & Melhorias de performance \\
+\hline
+test & Adição ou alteração de testes \\
+\hline
+chore & Alterações em build, deps, etc \\
+\hline
+\end{tabular}
+\caption{Tipos de Commit}
+\end{table}
+
+\subsubsection{Exemplos de Commits}
+
+\begin{verbatim}
+feat(cart): adicionar funcionalidade de remover item
+  - Implementa botão de remoção no carrinho
+  - Atualiza total automaticamente
+  Closes #123
+
+fix(header): corrigir menu mobile em resolução pequena
+  - Ajusta breakpoint do menu
+  - Melhora acessibilidade
+
+docs(readme): adicionar instruções de setup
+\end{verbatim}
+
+\subsection{Versionamento Semântico}
+
+O projeto segue Semantic Versioning (SemVer):
+
+\begin{verbatim}
+MAJOR.MINOR.PATCH
+
+1.0.0 = Versão inicial
+1.1.0 = Nova funcionalidade (minor)
+1.1.1 = Correção de bug (patch)
+2.0.0 = Mudança incompatível (major)
+\end{verbatim}
+
+%=============================================================================
+% 9. BOAS PRÁTICAS E PADRÕES
+%=============================================================================
+
+\section{Boas Práticas e Padrões}
+
+\subsection{Código Limpo}
+
+\begin{itemize}
+  \item Nomes descritivos para variáveis, funções e componentes
+  \item Funções pequenas e com responsabilidade única
+  \item Comentários apenas para lógica complexa
+  \item Sem código duplicado (DRY - Don't Repeat Yourself)
+\end{itemize}
+
+\subsection{TypeScript}
+
+\begin{itemize}
+  \item Tipagem forte em toda a aplicação
+  \item Interfaces bem definidas para estruturas de dados
+  \item Evita uso de \texttt{any}
+  \item Validação de tipos em tempo de compilação
+\end{itemize}
+
+\subsection{React}
+
+\begin{itemize}
+  \item Componentes funcionais com Hooks
+  \item Props bem tipadas com TypeScript
+  \item Separação de componentes reutilizáveis
+  \item Evita re-renders desnecessários
+\end{itemize}
+
+\subsection{Acessibilidade}
+
+\begin{itemize}
+  \item Contraste adequado de cores
+  \item Navegação por teclado
+  \item Labels em inputs
+  \item Atributos ARIA quando necessário
+\end{itemize}
+
+\subsection{Performance}
+
+\begin{itemize}
+  \item Build otimizado com Vite
+  \item Tree-shaking de dependências não utilizadas
+  \item Lazy loading de componentes
+  \item Imagens otimizadas
+\end{itemize}
+
+%=============================================================================
+% 10. INSTRUÇÕES DE USO
+%=============================================================================
+
+\section{Instruções de Uso}
+
+\subsection{Instalação e Setup}
+
+\begin{lstlisting}
+# Clonar repositório
+git clone https://github.com/seu-usuario/ecommerce-shop.git
+cd ecommerce-shop
+
+# Instalar dependências
+pnpm install
+
+# Iniciar servidor de desenvolvimento
+pnpm dev
+
+# Acessar em http://localhost:3000
+\end{lstlisting}
+
+\subsection{Build para Produção}
+
+\begin{lstlisting}
+# Compilar para produção
+pnpm build
+
+# Verificar build localmente
+pnpm preview
+
+# Iniciar servidor de produção
+pnpm start
+\end{lstlisting}
+
+\subsection{Docker}
+
+\begin{lstlisting}
+# Build da imagem
+docker build -t ecommerce-shop:latest .
+
+# Executar com Docker
+docker run -p 3000:3000 ecommerce-shop:latest
+
+# Usar Docker Compose
+docker-compose up -d
+
+# Parar containers
+docker-compose down
+\end{lstlisting}
+
+\subsection{Desenvolvimento}
+
+\begin{lstlisting}
+# Verificar tipos TypeScript
+pnpm check
+
+# Formatar código
+pnpm format
+
+# Executar testes (se implementados)
+pnpm test
+\end{lstlisting}
+
+%=============================================================================
+% 11. EXTENSÕES FUTURAS
+%=============================================================================
+
+\section{Extensões Futuras}
+
+Este MVP pode ser expandido com:
+
+\subsection{Backend e Banco de Dados}
+
+\begin{itemize}
+  \item Integração com banco de dados (PostgreSQL, MongoDB)
+  \item API REST com Express ou framework similar
+  \item Autenticação de usuários (JWT, OAuth)
+  \item Sistema de pagamento (Stripe, PayPal)
+\end{itemize}
+
+\subsection{Funcionalidades}
+
+\begin{itemize}
+  \item Painel de administração para gerenciar produtos
+  \item Sistema de avaliações e comentários
+  \item Histórico de pedidos do usuário
+  \item Notificações por email
+  \item Recomendações personalizadas
+\end{itemize}
+
+\subsection{Infraestrutura}
+
+\begin{itemize}
+  \item CI/CD com GitHub Actions
+  \item Deployment automático
+  \item Monitoramento e logging
+  \item Cache com Redis
+  \item CDN para distribuição de assets
+\end{itemize}
+
+\subsection{Testes}
+
+\begin{itemize}
+  \item Testes unitários com Vitest
+  \item Testes de integração
+  \item Testes E2E com Playwright ou Cypress
+  \item Cobertura de testes
+\end{itemize}
+
+%=============================================================================
+% 12. CONCLUSÃO
+%=============================================================================
+
+\section{Conclusão}
+
+O projeto E-Commerce Shop MVP demonstra a implementação bem-sucedida de uma aplicação web moderna seguindo boas práticas de engenharia de software. A arquitetura em 3 camadas promove separação de responsabilidades, facilitando manutenção e expansão futura.
+
+O uso de React, TailwindCSS e TypeScript garante código type-safe, performático e fácil de manter. A containerização com Docker permite deployment consistente em diferentes ambientes.
+
+Este MVP fornece uma base sólida para desenvolvimento de um e-commerce profissional, com todas as funcionalidades essenciais implementadas e documentadas.
+
+%=============================================================================
+% REFERÊNCIAS
+%=============================================================================
+
+\section{Referências}
+
+\begin{thebibliography}{99}
+
+\bibitem{react} React Documentation. \textit{React 19}. Disponível em: \url{https://react.dev}
+
+\bibitem{tailwind} Tailwind Labs. \textit{Tailwind CSS Documentation}. Disponível em: \url{https://tailwindcss.com}
+
+\bibitem{typescript} Microsoft. \textit{TypeScript Handbook}. Disponível em: \url{https://www.typescriptlang.org/docs}
+
+\bibitem{docker} Docker Inc. \textit{Docker Documentation}. Disponível em: \url{https://docs.docker.com}
+
+\bibitem{vite} Vite Team. \textit{Vite Guide}. Disponível em: \url{https://vitejs.dev}
+
+\bibitem{nodejs} OpenJS Foundation. \textit{Node.js Documentation}. Disponível em: \url{https://nodejs.org/docs}
+
+\bibitem{conventional} Conventional Commits. \textit{Conventional Commits}. Disponível em: \url{https://www.conventionalcommits.org}
+
+\bibitem{semver} Semantic Versioning. \textit{Semantic Versioning 2.0.0}. Disponível em: \url{https://semver.org}
+
+\bibitem{cleancode} Martin, Robert C. \textit{Clean Code: A Handbook of Agile Software Craftsmanship}. Prentice Hall, 2008.
+
+\bibitem{designpatterns} Gamma, Erich et al. \textit{Design Patterns: Elements of Reusable Object-Oriented Software}. Addison-Wesley, 1994.
+
+\end{thebibliography}
+
+%=============================================================================
+% APÊNDICE
+%=============================================================================
+
+\appendix
+
+\section{Estrutura de Tipos TypeScript}
+
+\begin{lstlisting}
+// Tipos principais da aplicação
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  image: string;
+  category: string;
+  rating: number;
+  reviews: number;
+  inStock: boolean;
+  quantity?: number;
+}
+
+export interface CartItem extends Product {
+  cartQuantity: number;
+}
+
+export interface Order {
+  id: string;
+  userId: string;
+  items: CartItem[];
+  total: number;
+  status: 'pending' | 'processing' | 'shipped' | 'delivered';
+  createdAt: Date;
+}
+\end{lstlisting}
+
+\section{Checklist de Deployment}
+
+\begin{itemize}
+  \item[ ] Código commitado e versionado no Git
+  \item[ ] Testes passando (se implementados)
+  \item[ ] Build sem erros TypeScript
+  \item[ ] Imagem Docker construída com sucesso
+  \item[ ] Docker Compose testado localmente
+  \item[ ] Documentação atualizada
+  \item[ ] Variáveis de ambiente configuradas
+  \item[ ] Health checks funcionando
+  \item[ ] Logs sendo capturados corretamente
+  \item[ ] Performance dentro dos limites esperados
+\end{itemize}
+
+\end{document}
